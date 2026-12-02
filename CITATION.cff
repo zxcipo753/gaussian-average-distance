@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "Cite this work for the polygonal proof and Lean formalization. For the prior instability theorem, cite Jamar Johnson, DOI 10.5281/zenodo.24691356."
+title: "A formalized polygonal proof of centered-segment instability for Gaussian average distance"
+type: article
+version: 1.0.0
+date-released: 2026-12-02
+authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+repository-code: "https://github.com/zxcipo753/gaussian-average-distance"
+keywords:
+  - average distance
+  - geometric optimization
+  - length-constrained networks
+  - Gaussian measure
+  - Lean
+references:
+  - type: report
+    title: "Straight segments in the planar Gaussian average-distance problem"
+    authors:
+      - family-names: Johnson
+        given-names: Jamar
+    year: 2026
+    doi: "10.5281/zenodo.24691356"

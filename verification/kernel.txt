@@ -1,0 +1,5 @@
+GaussianNetwork.lean:513:25: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'MO510391.shorter_gaussian_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO510391.gaussian_segment_disproof' depends on axioms: [propext, Classical.choice, Quot.sound]

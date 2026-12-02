@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,tikz}
+\usepackage[margin=1.08in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A formalized polygonal proof of centered-segment instability for Gaussian average distance},pdfauthor={Peiwei Wu and Qian Peng},pdfkeywords={average distance, geometric optimization, Gaussian measure, length constraint}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\gain}{\Lambda}
+\title{A formalized polygonal proof of centered-segment\\instability for Gaussian average distance}
+\author{Peiwei Wu\qquad Qian Peng\thanks{Corresponding author.}}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Jamar Johnson proved that for planar Gaussian demand, every straight segment of positive length admits an equally long network with smaller mean distance. We give a polygonal proof of the centered case and a Lean 4 formalization of the strict comparison at every positive length. A four-segment arc transfers length from the ends to a short tent at the center. Pairing points on opposite sides of the axis gives a direct bound on the gain from the tilted sides. The arc has exactly the prescribed length and can be chosen arbitrarily close to the segment.
+\end{abstract}
+
+\section{The short-network question}
+
+For a random point $Z$ in the plane, how should one lay out a connected set $N$ of length $L$ to minimize the expected distance to its nearest point? This is an average-distance problem in the sense of Buttazzo and Stepanov~\cite{bs}. Aldous and Barthelemy studied it as the simplest of their transportation-network models~\cite[Sec.~II]{ab}. For a standard Gaussian population their numerical comparisons favored a circular arc among the candidate shapes at small tested lengths. They also suggested that a straight segment through the origin might be optimal for sufficiently small $L$. Aldous later asked which of the proposed shapes could be justified rigorously~\cite{mo}.
+
+Johnson~\cite{johnson} proved that a straight segment in any position admits a strictly better equal-length bend at every positive length. He also proved that the centered segment attains the short-length expansion of the optimal value through its quadratic term. For uniform demand on a disk, Buttazzo, Oudet and Stepanov had earlier shown instability of the centered segment for sufficiently small lengths~\cite[Prop.~3.7]{bos}.
+
+Johnson uses a smooth local bend, estimates its second variation, and accounts for the length of the bend by shortening the ends. Our proof of the centered case uses the same length transfer with a piecewise linear perturbation. On each sloping side, perpendicular distances admit an exact formula. Reflection then gives a finite inequality at positive slope, which we implement in Lean~4.
+
+We take $Z\sim N(0,I_2)$ and write $F(N)=\mathbb E\,\dist(Z,N)$ for a nonempty compact set $N$. Rotational symmetry lets us fix the candidate segment $S_b=[-b,b]\times\{0\}$, of length $L=2b$. Let $d_{\mathrm H}$ denote Hausdorff distance.
+
+\begin{theorem}\label{thm:main}
+For every $b>0$ and $\eta>0$ there is a simple polygonal arc $N$ with
+\[
+ \HH^1(N)=2b,\qquad d_{\mathrm H}(N,S_b)<\eta,
+ \qquad F(N)<F(S_b),
+\]
+\end{theorem}
+
+\section{Where a unit of length helps more}
+
+Fix $b>0$. Choose $0<a<b/2$ and a small slope $t>0$. Over $[-a,a]$, raise the center of the segment to height $ta$ and join it to $(\pm a,0)$. Each tilted side has length $as$, with $s=\sqrt{1+t^2}$. To keep the length fixed, remove
+\[
+ \Delta=a(s-1)
+\]
+from each end. For $\Delta\le b/2$ the resulting arc $N_t$ consists of two horizontal arms and the graph of $h(x)=t(a-|x|)$ on $[-a,a]$. Its four segments meet only at successive endpoints. Their lengths sum to $2(b-\Delta-a)+2as=2b$. Moreover,
+\[
+ d_{\mathrm H}(N_t,S_b)\le \max\{ta,\Delta\}.
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=0.87cm,y=0.72cm,thick]
+\draw[dashed,gray] (-4.75,0)--(4.75,0);
+\draw (-4.05,0)--(-1.7,0)--(0,0.95)--(1.7,0)--(4.05,0);
+\foreach \x in {-4.75,-4.05,-1.7,1.7,4.05,4.75} {\draw[thin] (\x,0.095)--(\x,-0.095);}
+\draw[gray,thin,dotted] (0,0)--(0,0.95);
+\node[above] at (0,0.95) {$(0,ta)$};
+\node[below] at (-1.7,-0.06) {$-a$};
+\node[below] at (1.7,-0.06) {$a$};
+\node[below] at (-4.75,-0.06) {$-b$};
+\node[below] at (4.75,-0.06) {$b$};
+\node[above] at (-4.4,0.05) {$\Delta$};
+\node[above] at (4.4,0.05) {$\Delta$};
+\end{tikzpicture}
+\end{center}
+
+Two effects compete at order $t^2$. Shortening an end increases the distance paid by points beyond it. Tilting the center shortens perpendicular distances along the two new sides. Near the horizontal axis, points may lose from the displacement of the center itself. The size of that last effect is controlled by the width $2a$ of the perturbation.
+
+Write $D_K(x,y)=\dist((x,y),K)$, $w(x,y)=e^{-(x^2+y^2)/2}$ and
+\[
+ I(K)=\int_{\RR^2}D_K(x,y)w(x,y)\dd x\dd y=2\pi F(K).
+\]
+All these integrals are finite since the distance to any one point of $K$ bounds $D_K$ from above.
+
+\begin{lemma}[Cost of shortening the ends]\label{lem:ends}
+If $0\le\Delta\le b/2$, then
+\[
+ I(S_{b-\Delta})-I(S_b)\le 4\Delta e^{-b^2/8}.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $c=b/2$ and $r=(|x|-c)_+$. More generally
+$D_{S_u}(x,y)=\sqrt{((|x|-u)_+)^2+y^2}$ for $u\ge0$.
+As $u$ decreases from $b$ to $b-\Delta$, the change of distance is bounded by $\Delta r/\sqrt{r^2+y^2}$, with $0/0$ read as zero. Indeed, the derivative of $v\mapsto\sqrt{v^2+y^2}$ is increasing on $v\ge0$ for $y\ne0$, and $v=(|x|-u)_+$ changes by at most $\Delta$ while remaining at most $r$. For $y=0$ the bound follows directly from the positive-part formula.
+
+By symmetry and the substitution $x=c+v$ on $x>c$, the Gaussian integral of this ratio is bounded by
+\[
+ 2e^{-c^2/2}\int_{0}^{\infty}\int_{\RR}
+  \frac{v}{\sqrt{v^2+y^2}}e^{-(v^2+y^2)/2}\dd y\dd v
+  =4e^{-c^2/2}.
+\]
+Here $e^{-(v+c)^2/2}\le e^{-c^2/2}e^{-v^2/2}$, and the half-plane integral equals $2$ by polar coordinates.
+\end{proof}
+
+\begin{lemma}[Gain from tilting the center]\label{lem:center}
+Let $0<d<a/2$, $M>0$, and suppose that $t(M+ta)<d$ and $\Delta\le b/2$. Set
+\[
+ G=\{(x,y): d\le |x|\le a-d,\ |y|\le M\}.
+\]
+Then
+\[
+ I(N_t)-I(S_{b-\Delta})\le
+   4t^2a^3-\bigl(1-s^{-1}\bigr)\int_G |y|w(x,y)\dd x\dd y .
+\]
+\end{lemma}
+
+\begin{proof}
+Average the distances to $N_t$ at $(x,y)$ and $(x,-y)$, which leaves their Gaussian integral unchanged. For $|x|\le a$, vertical projection to $(x,h(x))$ bounds this average by
+\[
+ \frac{|y-h(x)|+|y+h(x)|}{2}=\max\{|y|,h(x)\}.
+\]
+On $G$ we can instead project perpendicularly onto the line containing the corresponding tilted side. The horizontal displacement from $x$ of either foot is bounded by $t(|y|+ta)/(1+t^2)<d$. Thus both feet are on the side and the preceding bound improves by the factor $s^{-1}$. The reference distance to $S_{b-\Delta}$ is $|y|$ in the central strip. Outside it a nearest point of that segment lies on an unchanged arm of $N_t$.
+
+It follows that the reflected average minus the reference distance is at most
+\[
+ ta\,\mathbf 1_{\{|x|\le a,\ |y|\le ta\}}
+ -\bigl(1-s^{-1}\bigr)|y|\,\mathbf 1_G .
+\]
+The first term integrates to at most $4t^2a^3$ since $w\le1$.
+\end{proof}
+
+\section{Strict comparison}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $m=e^{-b^2/8}$. By Lemma~\ref{lem:ends} the shortening cost is at most $4a(s-1)m$. To compare with the gain at the center, write $d=(1-\theta)a/2$ with $0<\theta<1$. The admissible $x$-intervals in $G$ have total length $2a\theta$. The vertical moment is $\int_{-M}^M |y|e^{-y^2/2}\dd y=2(1-e^{-M^2/2})$. Hence
+\[
+ \int_G |y|w(x,y)\dd x\dd y\ \ge\ 4a\gain,
+ \qquad \gain=\theta e^{-a^2/2}(1-e^{-M^2/2}).
+\]
+Combining both lemmas and using $t^2=(s-1)(s+1)$ gives
+\[
+ \frac{I(N_t)-I(S_b)}{4a(s-1)}
+ \ \le\ m+(s+1)a^2-\frac{\gain}{s}.
+\]
+
+The endpoint factor $m$ is strictly less than one for every $b>0$. First choose $0<a<b/2$ small enough that $e^{-a^2/2}>m+2a^2$. Then choose $\theta$ sufficiently close to one and $M$ sufficiently large that $\gain>m+2a^2$. With these three choices fixed, the right-hand side tends to $m+2a^2-\gain<0$ as $t\downarrow0$. Every sufficiently small positive $t$ therefore gives strict improvement and satisfies both hypotheses of Lemma~\ref{lem:center}. Decreasing $t$ further ensures $\max\{ta,\Delta\}<\eta$.
+\end{proof}
+
+\paragraph{Formal verification.}
+The accompanying Lean~4 development proves the strict cost inequality for a compact connected competitor at every positive length, with one-dimensional Hausdorff measure bounded by that length. The file \texttt{GaussianNetwork.lean} contains the geometry of the four segments and the Gaussian integral bounds. The exact length and the Hausdorff displacement used above follow from the displayed construction. The code and build instructions are available in the \href{https://github.com/zxcipo753/gaussian-average-distance}{project repository}.
+
+\paragraph{Author contributions and use of AI.}
+Peiwei Wu and Qian Peng present this polygonal proof and formalization jointly. They used OpenAI Codex to develop the piecewise linear comparison and its Gaussian estimates, write and check the Lean proof, compare it with Johnson's earlier result, and draft and revise the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{ab} D.~Aldous and M.~Barthelemy, Optimal geometry of transportation networks, \emph{Phys. Rev. E} \textbf{99} (2019), 052303. \href{https://doi.org/10.1103/PhysRevE.99.052303}{doi:10.1103/PhysRevE.99.052303}.
+\bibitem{mo} D.~Aldous, Optimal subway network (toy model), MathOverflow, question 510391 (2026). \url{https://mathoverflow.net/q/510391}.
+\bibitem{johnson} J.~Johnson, Straight segments in the planar Gaussian average-distance problem, preprint, 30 November 2026. \href{https://doi.org/10.5281/zenodo.24691356}{doi:10.5281/zenodo.24691356}.
+\bibitem{bos} G.~Buttazzo, E.~Oudet and E.~Stepanov, Optimal transportation problems with free Dirichlet regions, \emph{Progress in Nonlinear Differential Equations and Their Applications} \textbf{51} (2002), 41--65. \url{https://cvgmt.sns.it/paper/494/}.
+\bibitem{bs} G.~Buttazzo and E.~Stepanov, Minimization problems for average distance functionals, in \emph{Calculus of Variations: Topics from the Mathematical Heritage of E. De Giorgi}, D.~Pallara (ed.), Quaderni di Matematica \textbf{14} (2004), 47--83. \url{https://cvgmt.sns.it/paper/166/}.
+\end{thebibliography}
+\end{document}
